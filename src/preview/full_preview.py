@@ -77,7 +77,7 @@ def generate_preview_model(options: PreviewOptions, conf: ConfigSchema):
         model += get_positioned_backplate_model(cap, has_separators, conf)
 
     prev: GroupBuilder = cap
-    for el in reversed([case_] + octaves):
+    for el in reversed((case_, *octaves)):
         el.move_rel(
             prev,
             anchor=RelativeCoords(xpos=XPos.LEFT),
@@ -102,7 +102,7 @@ def generate_preview_model(options: PreviewOptions, conf: ConfigSchema):
 
 path = conf.output_dir / "full_model"
 path.mkdir(exist_ok=True, parents=True)
-path = generate_preview_model(PreviewOptions.BACKPLATES, conf).save_as_scad(
+path = generate_preview_model(PreviewOptions(0), conf).save_as_scad(
     path / "full_model.scad"
 )
 part = scad123d.import_scad(path)

@@ -1,7 +1,9 @@
 from copy import deepcopy
+from typing import Sequence
+
 from tmkb.configuration import ConfigSchema, KeyDimensions
-from tmkb.kb_modules.octave import OctaveBuilder
 from tmkb.kb_modules.mx_keys import MxKeyType
+from tmkb.kb_modules.octave import OctaveBuilder
 from tmkb.primitives import (
     CubeBuilder,
     InvertedArcBuilder,
@@ -10,7 +12,6 @@ from tmkb.primitives import (
     XRoundedCubeBuilder,
 )
 from tmkb.primitives.base_builders import GroupBuilder, RelativeCoords, XPos, YPos, ZPos
-from typing import Sequence
 
 
 class CrontrollerCaseBuilder(GroupBuilder):
@@ -32,7 +33,9 @@ class CrontrollerCaseBuilder(GroupBuilder):
         self.white_part_connector = deepcopy(octave.white_part.male_connector)
         total_dx = self.compute_total_dx(conf)
         self.top_wall = CubeBuilder(total_dx, octave.dy, conf.mount_plate_width)
-        self.back_wall = octave.black_part.back_wall.copy_and_modify(new_dx=total_dx)
+        self.back_wall = octave.black_part.back_wall.copy_and_modify(
+            new_dx=total_dx, new_dz=lambda dz: dz - self.top_wall.dz
+        )
         self.front_wall = self.back_wall.copy_and_modify()
         self.left_wall = CubeBuilder(
             conf.mount_plate_width,
