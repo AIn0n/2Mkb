@@ -95,7 +95,7 @@ Probably it should be turned off for heat inserts. Found at [Maker's Muse video]
 
 ### OpenSCAD to build123d conversion
 
-Refactored generator script to use build123d library in place of openSCAD. Thanks to scad123d, now it's possible to save models as STEP. Also whole process is way faster, and now segments configuration argument is probably obsolete.
+Refactored generator script to use build123d library in place of openSCAD. Thanks to scad123d, now it's possible to save models as STEP. Also whole process is way faster, and now segments configuration argument is obsolete and removed from the config.
 
 ### Full model preview
 
@@ -109,3 +109,9 @@ Added python interactive script with preview of the full model, using ocp-vscode
 Found and fixed bug with controller case height:
 
 ![Controller case bug](./images/controller-case-bug.png)
+
+### Controller port new shape
+
+Now controller port can be printed without any supports:
+
+![Controller port new shape](./images/controller-port-new-shape.png)
