@@ -106,6 +106,6 @@ Added python interactive script with preview of the full model, using ocp-vscode
 
 ### Bug found
 
-Found bug with controller case height:
+Found and fixed bug with controller case height:
 
 ![Controller case bug](./images/controller-case-bug.png)
