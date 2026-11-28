@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Sequence
 
 from tmkb.configuration import ConfigSchema, KeyDimensions
 from tmkb.constants import WHITE_TO_BLACK_KEY_RATIO, get_black_key_dist
@@ -13,6 +13,7 @@ from tmkb.primitives import (
 )
 from tmkb.primitives.base_builders import GroupBuilder, RelativeCoords, XPos, YPos, ZPos
 from tmkb.primitives.connectors import ConnectorBuilder
+from tmkb.kb_modules.mx_keys import MxKeyType
 
 
 class OctaveWhitePartBuilder(GroupBuilder):
@@ -21,7 +22,9 @@ class OctaveWhitePartBuilder(GroupBuilder):
         self.white_keys = white_keys
         wk_total_width = conf.white_key_dims.width_to_mm(conf)
         octave_width = wk_total_width * white_keys
-        distances = [conf.white_key_dims.key_offset_x(conf)] + [wk_total_width] * 7
+        distances = [conf.white_key_dims.key_offset_x(conf)] + (
+            [wk_total_width] * (white_keys - 1)
+        )
         wk_len_offset = conf.white_key_dims.key_offset_y(conf)
         white_plate_len = conf.white_key_dims.length_to_mm(conf)
 
@@ -105,13 +108,14 @@ class OctaveBlackPartBuilder(GroupBuilder):
         wk_total_width = conf.white_key_dims.width_to_mm(conf)
         octave_width = wk_total_width * white_keys
         distances = get_black_key_dist(wk_total_width, conf.mount_u)
+        distances = distances[: WHITE_TO_BLACK_KEY_RATIO[white_keys]]
 
         bw_diff = conf.white_black_keys_offset_mm + conf.mount_plate_width
 
         self.key_row = KeyRowBuilder(
             octave_width,
             conf.dist_u,
-            distances[: WHITE_TO_BLACK_KEY_RATIO[white_keys]],
+            distances,
             KeyDimensions(1, 1).key_offset_y(conf),
             conf,
         )
@@ -126,12 +130,13 @@ class OctaveBlackPartBuilder(GroupBuilder):
         self.female_connector = ConnectorBuilder(
             distances[0], conf.dist_u, conf, male=False
         )
+        slope_distances = [distances[0] - self.female_connector.dx] + distances[1:]
         self.internal_slope = SquareXPunchedSlopeBuilder(
             octave_width - self.female_connector.dx,
             conf.dist_u - conf.mount_plate_width,
             bw_diff,
-            distances,
-            (conf.mount_u, conf.dist_u),
+            slope_distances,
+            conf.mount_u,
         )
         self.back_wall.move_rel(
             self.key_row, RelativeCoords(ypos=YPos.BACK), RelativeCoords(zpos=ZPos.TOP)
@@ -181,5 +186,17 @@ class OctaveBuilder(GroupBuilder):
         )
         super().__init__()
 
-    def build(self) -> Any:
-        return self.build_all().rotateX(270)
+    def build(self, printing_orientation: bool = True) -> Any:
+        model = self.build_all()
+        return model.rotateX(270) if printing_orientation else model
+
+    def get_total_key_positions(
+        self, key_type: MxKeyType
+    ) -> Sequence[tuple[float, float, float]]:
+        match key_type:
+            case MxKeyType.BLACK:
+                return self.black_part.key_row.get_total_key_positions()
+            case MxKeyType.WHITE:
+                return self.white_part.key_row.get_total_key_positions()
+            case _:
+                return []
