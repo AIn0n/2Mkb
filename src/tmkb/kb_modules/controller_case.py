@@ -4,14 +4,10 @@ from typing import Sequence
 from tmkb.configuration import ConfigSchema, KeyDimensions
 from tmkb.kb_modules.mx_keys import MxKeyType
 from tmkb.kb_modules.octave import OctaveBuilder
-from tmkb.primitives import (
-    CubeBuilder,
-    InvertedArcBuilder,
-    SlopeBuilder,
-    StandBuilder,
-    XRoundedCubeBuilder,
-)
-from tmkb.primitives.base_builders import GroupBuilder, RelativeCoords, XPos, YPos, ZPos
+from tmkb.primitives import (CubeBuilder, InvertedArcBuilder, SlopeBuilder,
+                             StandBuilder, XRoundedCubeBuilder)
+from tmkb.primitives.base_builders import (GroupBuilder, RelativeCoords, XPos,
+                                           YPos, ZPos)
 
 
 class CrontrollerCaseBuilder(GroupBuilder):
@@ -51,7 +47,7 @@ class CrontrollerCaseBuilder(GroupBuilder):
         self.left_stand = StandBuilder(self.front_wall.dz, conf)
         self.right_stand = StandBuilder(self.front_wall.dz, conf)
         self.port_hole = XRoundedCubeBuilder(
-            conf.mount_plate_width * 2,
+            conf.mount_plate_width,
             conf.controller_len_mm,
             conf.controller_height_mm,
             conf.segments,
