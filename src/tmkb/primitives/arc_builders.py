@@ -1,6 +1,5 @@
 from solid2 import cube, cylinder
 
-from tmkb.constants import SEGMENTS
 from tmkb.primitives.base_builders import ModelBuilder
 from tmkb.primitives.copy_fields import OptionalCopyField, resolve_optional_copy_field
 
@@ -32,10 +31,7 @@ class ArcBuilder(ModelBuilder):
 
     def _arc(self):
         return (
-            (
-                cube([self.dy, self.dy, self.dx])
-                - cylinder(r=self.dz, h=self.dx, _fn=SEGMENTS)
-            )
+            (cube([self.dy, self.dy, self.dx]) - cylinder(r=self.dz, h=self.dx))
             .rotateY(90)
             .translateZ(self.dz)
         )
@@ -52,9 +48,7 @@ class InvertedArcBuilder(ModelBuilder):
         return (
             (
                 cube([self.dy, self.dy, self.dx])
-                - cylinder(r=self.dz, h=self.dx, _fn=SEGMENTS).translate(
-                    [self.dy, self.dy, 0]
-                )
+                - cylinder(r=self.dz, h=self.dx).translate([self.dy, self.dy, 0])
             )
             .rotateY(90)
             .translateZ(self.dz)

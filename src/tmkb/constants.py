@@ -8,8 +8,6 @@ WHITE_TO_BLACK_KEY_RATIO = {
     7: 5,
 }
 
-SEGMENTS = 60
-
 
 def get_black_key_dist(white_key_width: float, mount_width: float) -> list[float]:
     return [

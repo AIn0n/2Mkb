@@ -4,7 +4,6 @@ from typing import Any, Sequence
 from solid2 import cube, cylinder, square
 
 from tmkb.configuration import ConfigSchema
-from tmkb.constants import SEGMENTS
 
 from .base_builders import ModelBuilder
 from .copy_fields import OptionalCopyField, resolve_optional_copy_field
@@ -87,7 +86,7 @@ class XRoundedCubeBuilder(ModelBuilder):
         super().__init__(0, 0, 0, dx, dy, dz)
 
     def build(self) -> Any:
-        cyl = cylinder(h=self.dx, d=self.dz, _fn=SEGMENTS)
+        cyl = cylinder(h=self.dx, d=self.dz)
         c_len = self.dy - self.dz
         c = cube([self.dz, c_len, self.dx])
         return (
