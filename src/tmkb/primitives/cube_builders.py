@@ -89,8 +89,13 @@ class XRoundedCubeBuilder(ModelBuilder):
         cyl = cylinder(h=self.dx, d=self.dz)
         c_len = self.dy - self.dz
         c = cube([self.dz, c_len, self.dx])
+        teardrop = cube([self.r, self.r, self.dx])
         return (
-            (cyl.translateX(self.r) + c + cyl.translateX(self.r).translateY(c_len))
+            (
+                (cyl + teardrop).rotateZ(45 + 180).translateX(self.r)
+                + c
+                + cyl.translateX(self.r).translateY(c_len)
+            )
             .rotateY(90)
             .translateZ(self.dz)
             .translateY(self.r)

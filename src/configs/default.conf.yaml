@@ -24,7 +24,7 @@ key_count: 40
 
 controller_width_mm: 35
 controller_len_mm: 25
-controller_height_mm: 5
+controller_height_mm: 7
 
 stand_r_mm: 5.0
 stand_screw_r_mm: 0.75
