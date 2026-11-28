@@ -1,12 +1,12 @@
 from solid2 import cube, cylinder
 
-from .base_builders import ModelBuilder
-from .copy_fields import OptionalCopyField, resolve_optional_copy_field
+from tmkb.constants import SEGMENTS
+from tmkb.primitives.base_builders import ModelBuilder
+from tmkb.primitives.copy_fields import OptionalCopyField, resolve_optional_copy_field
 
 
 class ArcBuilder(ModelBuilder):
-    def __init__(self, width: float, len_height: float, segments: int) -> None:
-        self.fn = segments
+    def __init__(self, width: float, len_height: float) -> None:
         super().__init__(0, 0, 0, width, len_height, len_height)
 
     def copy_and_modify(
@@ -20,7 +20,6 @@ class ArcBuilder(ModelBuilder):
         copy = ArcBuilder(
             resolve_optional_copy_field(self.dx, new_dx),
             resolve_optional_copy_field(self.dy, new_dyz),
-            self.fn,
         )
         copy.move(
             [
@@ -35,7 +34,7 @@ class ArcBuilder(ModelBuilder):
         return (
             (
                 cube([self.dy, self.dy, self.dx])
-                - cylinder(r=self.dz, h=self.dx, _fn=self.fn)
+                - cylinder(r=self.dz, h=self.dx, _fn=SEGMENTS)
             )
             .rotateY(90)
             .translateZ(self.dz)
@@ -46,15 +45,14 @@ class ArcBuilder(ModelBuilder):
 
 
 class InvertedArcBuilder(ModelBuilder):
-    def __init__(self, width: float, len_height: float, segments: int) -> None:
-        self.fn = segments
+    def __init__(self, width: float, len_height: float) -> None:
         super().__init__(0, 0, 0, width, len_height, len_height)
 
     def _arc(self):
         return (
             (
                 cube([self.dy, self.dy, self.dx])
-                - cylinder(r=self.dz, h=self.dx, _fn=self.fn).translate(
+                - cylinder(r=self.dz, h=self.dx, _fn=SEGMENTS).translate(
                     [self.dy, self.dy, 0]
                 )
             )

@@ -2,6 +2,7 @@ from typing import Any, Sequence
 
 from tmkb.configuration import ConfigSchema, KeyDimensions
 from tmkb.constants import WHITE_TO_BLACK_KEY_RATIO, get_black_key_dist
+from tmkb.kb_modules.mx_keys import MxKeyType
 from tmkb.primitives import (
     ArcBuilder,
     CubeBuilder,
@@ -13,7 +14,6 @@ from tmkb.primitives import (
 )
 from tmkb.primitives.base_builders import GroupBuilder, RelativeCoords, XPos, YPos, ZPos
 from tmkb.primitives.connectors import ConnectorBuilder
-from tmkb.kb_modules.mx_keys import MxKeyType
 
 
 class OctaveWhitePartBuilder(GroupBuilder):
@@ -49,7 +49,6 @@ class OctaveWhitePartBuilder(GroupBuilder):
         self.front_arc = InvertedArcBuilder(
             self.key_row.dx - self.female_connector.dx,
             conf.front_arc_r_mm,
-            conf.segments,
         )
         self.left_stand = StandBuilder(conf.base_height_mm, conf)
         self.right_stand = StandBuilder(conf.base_height_mm, conf)
@@ -120,7 +119,7 @@ class OctaveBlackPartBuilder(GroupBuilder):
             conf,
         )
         self.middle_wall = CubeBuilder(octave_width, conf.mount_plate_width, bw_diff)
-        self.outer_arc = ArcBuilder(octave_width, bw_diff, conf.segments)
+        self.outer_arc = ArcBuilder(octave_width, bw_diff)
         self.back_wall = CubeBuilder(
             octave_width,
             conf.mount_plate_width,

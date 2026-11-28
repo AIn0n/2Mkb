@@ -1,6 +1,7 @@
-from solid2 import cylinder, cube
+from solid2 import cube, cylinder
 
 from tmkb.configuration import ConfigSchema
+from tmkb.constants import SEGMENTS
 
 from .base_builders import ModelBuilder
 
@@ -10,18 +11,17 @@ class StandBuilder(ModelBuilder):
         self.r = conf.stand_r_mm
         self.h = height
         self.hole_r = conf.stand_screw_r_mm
-        self.fn = conf.segments
         self.is_teardrop = conf.teardrop_holes
         super().__init__(0, 0, 0, conf.stand_r_mm, conf.stand_r_mm, height)
 
     def _hole(self):
-        hole = cylinder(h=self.h, r=self.hole_r, _fn=self.fn)
+        hole = cylinder(h=self.h, r=self.hole_r, _fn=SEGMENTS)
         if self.is_teardrop:
             return (hole + cube([self.hole_r, self.hole_r, self.h])).rotateZ(45 + 180)
         return hole
 
     def _stand(self):
-        return cylinder(h=self.h, r=self.r, _fn=self.fn) - self._hole()
+        return cylinder(h=self.h, r=self.r, _fn=SEGMENTS) - self._hole()
 
     def build(self):
         return self._stand().translate([self.x, self.y, self.z])

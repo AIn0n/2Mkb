@@ -54,10 +54,9 @@ class CrontrollerCaseBuilder(GroupBuilder):
             conf.mount_plate_width,
             conf.controller_len_mm,
             conf.controller_height_mm,
-            conf.segments,
         )
         self.front_arc = InvertedArcBuilder(
-            total_dx + conf.mount_plate_width, conf.front_arc_r_mm, conf.segments
+            total_dx + conf.mount_plate_width, conf.front_arc_r_mm
         )
         self.octave_up_key_hole = CubeBuilder(
             conf.mount_u, conf.mount_u, conf.mount_plate_width

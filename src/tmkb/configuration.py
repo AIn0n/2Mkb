@@ -76,7 +76,6 @@ class ConfigSchema:
     controller_height_mm: float = 5.0
 
     front_arc_r_mm: float = 5
-    segments: int = 30
     teardrop_holes: bool = True
 
 

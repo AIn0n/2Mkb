@@ -5,6 +5,7 @@ from solid2 import circle, polygon, square
 from solid2.extensions.bosl2 import round_corners
 
 from tmkb.configuration import ConfigSchema
+from tmkb.constants import SEGMENTS
 from tmkb.primitives import ModelBuilder
 
 
@@ -19,7 +20,6 @@ class MxKeyBuilder(ModelBuilder):
         self.u = conf.keycap_u
         self.h = conf.keycap_height_mm
         self.rounding_radius = conf.keycap_rounding_corner_mm
-        self.fn = conf.segments
         super().__init__(0, 0, 0, dx, dy, 0)
 
     def _generate_mx_stem(self):
@@ -28,7 +28,7 @@ class MxKeyBuilder(ModelBuilder):
         mx_stem_h = 3.5
 
         mx_stem_arm = square([mx_stem_l, mx_stem_w], center=True)
-        mx_stem_base = circle(d=5.5, _fn=self.fn) - (
+        mx_stem_base = circle(d=5.5, _fn=SEGMENTS) - (
             mx_stem_arm + mx_stem_arm.rotateZ(90)
         )
 
@@ -38,7 +38,7 @@ class MxKeyBuilder(ModelBuilder):
         stem = self._generate_mx_stem()
         keycap_base = square([self.u * self.dx, self.u * self.dy], center=True)
         rounded_keycap = polygon(
-            round_corners(path=keycap_base, radius=self.rounding_radius, _fn=self.fn)
+            round_corners(path=keycap_base, radius=self.rounding_radius, _fn=SEGMENTS)
         ).linear_extrude(height=self.h)
         return rounded_keycap + stem.up(self.h - 0.01)
 
