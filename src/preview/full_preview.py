@@ -2,6 +2,7 @@
 
 from enum import Flag
 from pathlib import Path
+from typing import Union
 
 import scad123d
 from ocp_vscode import show
@@ -18,6 +19,8 @@ conf = load_config(Path("../configs/default.conf.yaml"))
 conf
 
 # %%
+
+PreviewElement = Union[OctaveBuilder, CrontrollerCaseBuilder]
 
 
 def key_to_preview(builder: MxKeyBuilder):
@@ -76,8 +79,9 @@ def generate_preview_model(options: PreviewOptions, conf: ConfigSchema):
     if PreviewOptions.BACKPLATES in options:
         model += get_positioned_backplate_model(cap, has_separators, conf)
 
+    elements: tuple[PreviewElement, ...] = (case_, *octaves)
     prev: GroupBuilder = cap
-    for el in reversed((case_, *octaves)):
+    for el in reversed(elements):
         el.move_rel(
             prev,
             anchor=RelativeCoords(xpos=XPos.LEFT),
@@ -102,9 +106,9 @@ def generate_preview_model(options: PreviewOptions, conf: ConfigSchema):
 
 path = conf.output_dir / "full_model"
 path.mkdir(exist_ok=True, parents=True)
-path = generate_preview_model(PreviewOptions(0), conf).save_as_scad(
-    path / "full_model.scad"
-)
+path = generate_preview_model(
+    PreviewOptions.BACKPLATES | PreviewOptions.KEYS, conf
+).save_as_scad(path / "full_model.scad")
 part = scad123d.import_scad(path)
 
 show(part)
