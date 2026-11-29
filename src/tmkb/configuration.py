@@ -1,7 +1,8 @@
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Optional, cast
 
+import yaml
 from omegaconf import OmegaConf
 
 
@@ -77,6 +78,10 @@ class ConfigSchema:
 
     front_arc_r_mm: float = 5
     teardrop_holes: bool = True
+
+    def save_as(self, path: Path) -> None:
+        with open(path, "w") as config_file:
+            yaml.dump(asdict(self), config_file, default_flow_style=False)
 
 
 def load_config(path: Path = Path("default.conf.yaml")) -> ConfigSchema:

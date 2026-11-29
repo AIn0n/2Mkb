@@ -4,7 +4,7 @@ from typing import Union
 import build123d as bt
 
 from tmkb.configuration import ConfigSchema
-from tmkb.generate import _get_partial_keys_cnt
+from tmkb.helpers import get_partial_keys_cnt
 from tmkb.kb_modules import *
 from tmkb.kb_modules.protocols import HasKeys
 from tmkb.primitives.base_builders import *
@@ -50,7 +50,7 @@ def _get_positioned_backplate_model(
 def generate_preview_model(options: PreviewOptions, conf: ConfigSchema):
     has_separators = PreviewOptions.SEPARATORS in options
 
-    partial_octave_num_of_keys = _get_partial_keys_cnt(conf.key_count)
+    partial_octave_num_of_keys = get_partial_keys_cnt(conf.key_count)
     keys_per_octave = [7] * (conf.key_count // 12) + [partial_octave_num_of_keys[0]]
 
     octaves = [OctaveBuilder(n, conf) for n in keys_per_octave]
@@ -83,10 +83,3 @@ def generate_preview_model(options: PreviewOptions, conf: ConfigSchema):
 
         prev = el
     return model
-
-
-def setup_model_to_preview(part):
-    bb = part.bounding_box()
-    center = bb.center()
-    moved = part.moved(bt.Location((-center.X, -center.Y, -center.Z)))
-    return bt.Rot(bt.Axis.X, -90) * moved

@@ -1,12 +1,11 @@
 from argparse import ArgumentParser
 from dataclasses import dataclass
-from functools import cache
 from pathlib import Path
 
 from tabulate import tabulate
 
 from tmkb.configuration import ConfigSchema, load_config
-from tmkb.constants import WHITE_TO_BLACK_KEY_RATIO
+from tmkb.helpers import get_partial_keys_cnt
 from tmkb.kb_modules import *
 
 
@@ -41,20 +40,10 @@ def _generate_octave(
     )
 
 
-@cache
-def _get_partial_keys_cnt(key_count: int) -> tuple[int, int]:
-    free_keys = key_count % 12
-    partial_octave_keys = max(
-        filter(lambda x: sum(x) <= free_keys, WHITE_TO_BLACK_KEY_RATIO.items()), key=sum
-    )
-    # returns white keys, black keys combo
-    return partial_octave_keys
-
-
 def _generate_partial_octave(
     dir: Path, conf: ConfigSchema
 ) -> tuple[ModelGeneratorResult, ...]:
-    wk_count, _ = _get_partial_keys_cnt(conf.key_count)
+    wk_count, _ = get_partial_keys_cnt(conf.key_count)
 
     partial_octave = OctaveBuilder(wk_count, conf)
     partial_octave_path = partial_octave.full_export(dir, "partial_octave")[-1]
@@ -82,7 +71,7 @@ def _generate_keys(
     white_cnt = octave_cnt * 7
     black_cnt = octave_cnt * 5
     try:
-        partial_white_cnt, partial_blk_cnt = _get_partial_keys_cnt(conf.key_count % 12)
+        partial_white_cnt, partial_blk_cnt = get_partial_keys_cnt(conf.key_count % 12)
         white_cnt += partial_white_cnt
         black_cnt += partial_blk_cnt
     except ValueError:
@@ -140,38 +129,37 @@ def _generate_end_cap(
     )
 
 
-def generate_all(config_path: str) -> None:
-    conf = load_config(Path(config_path))
-    (conf.output_dir / "scads").mkdir(parents=True, exist_ok=True)
-    (conf.output_dir / "stls").mkdir(parents=True, exist_ok=True)
-    (conf.output_dir / "steps").mkdir(parents=True, exist_ok=True)
+def generate_all(conf: ConfigSchema, out_dir: Path | None = None) -> str:
+    if out_dir is None:
+        out_dir = conf.output_dir
+    (out_dir / "scads").mkdir(parents=True, exist_ok=True)
+    (out_dir / "stls").mkdir(parents=True, exist_ok=True)
+    (out_dir / "steps").mkdir(parents=True, exist_ok=True)
 
     results: list[ModelGeneratorResult] = []
 
-    octave, octave_res = _generate_octave(conf.output_dir, conf)
+    octave, octave_res = _generate_octave(out_dir, conf)
     results.extend(octave_res)
     print("(1/5) Generated Octave")
-    results.extend(_generate_controller_case(conf.output_dir, octave, conf))
+    results.extend(_generate_controller_case(out_dir, octave, conf))
     print("(2/5) Generated controller case")
-    results.extend(_generate_end_cap(conf.output_dir, octave, conf))
+    results.extend(_generate_end_cap(out_dir, octave, conf))
     print("(3/5) Generated end cap")
-    results.extend(_generate_keys(conf.output_dir, conf))
+    results.extend(_generate_keys(out_dir, conf))
     print("(4/5) generated keys")
 
     try:
-        partial_res = _generate_partial_octave(conf.output_dir, conf)
+        partial_res = _generate_partial_octave(out_dir, conf)
         results.extend(partial_res)
         print("(5/5) Generated partial octave")
     except ValueError:
         print("(5/5) Skipped partial octave")
 
     sorted_results = sorted(results, key=lambda x: x.n_prints)
-    print(
-        tabulate(
-            sorted_results,  # type: ignore
-            headers="keys",
-            tablefmt="fancy_grid",
-        )
+    return tabulate(
+        sorted_results,  # type: ignore
+        headers="keys",
+        tablefmt="fancy_grid",
     )
 
 
@@ -184,4 +172,5 @@ def main():
         "-c", "--conf", type=str, default="src/configs/default.conf.yaml"
     )
     args = arg_parser.parse_args()
-    generate_all(args.conf)
+    conf = load_config(Path(args.conf))
+    print(generate_all(conf))

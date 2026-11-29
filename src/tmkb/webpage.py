@@ -2,6 +2,7 @@ from dataclasses import asdict
 from functools import reduce
 from operator import or_
 from pathlib import Path
+from shutil import make_archive
 from tempfile import TemporaryDirectory
 
 import scad123d
@@ -9,8 +10,33 @@ import streamlit as st
 from build123d import export_stl
 from streamlit_extras.three_viewer import three_viewer
 
-from tmkb.configuration import from_dict, load_config
-from tmkb.preview import PreviewOptions, generate_preview_model, setup_model_to_preview
+from tmkb.configuration import ConfigSchema, from_dict, load_config
+from tmkb.generate import generate_all
+from tmkb.helpers import setup_model_to_preview
+from tmkb.preview import PreviewOptions, generate_preview_model
+
+
+def get_zipped_models_path(conf: ConfigSchema, zip_path: str) -> str:
+    with TemporaryDirectory() as tmp_models_dir:
+        models_path = Path(tmp_models_dir)
+        bom = generate_all(conf, out_dir=models_path)
+        conf.save_as(models_path / "config.yaml")
+        with open(models_path / "bom.txt", "w") as bom_f:
+            print(bom, file=bom_f)
+
+        return make_archive(zip_path, "zip", tmp_models_dir)
+
+
+def get_zipped_models_bytes(conf: ConfigSchema) -> bytes:
+    val = None
+    with TemporaryDirectory() as tmp_zip_dir:
+        archive_fn = get_zipped_models_path(conf, f"{tmp_zip_dir}/tmkb")
+        with open(archive_fn, "rb") as f:
+            val = f.read()
+
+    assert val is not None
+    return val
+
 
 st.set_page_config(layout="wide")
 
@@ -142,24 +168,40 @@ with config_col:
             )
 
 with preview_col:
+    option_col, download_col = st.columns(2)
     option_map = {
         PreviewOptions.KEYS: "Keys",
         PreviewOptions.SEPARATORS: "Separators",
         PreviewOptions.BACKPLATES: "Backplates",
     }
-    selection = preview_col.pills(
+    selection = option_col.pills(
         "Show at preview",
+        label_visibility="collapsed",
         options=option_map.keys(),
         format_func=lambda x: option_map[x],
         selection_mode="multi",
+        width="stretch",
     )
     preview_options = reduce(or_, selection, PreviewOptions(0))
+
+    final_conf = from_dict(conf_dict)
+
     with TemporaryDirectory() as tmp_dir:
         tmp_dir_path = Path(tmp_dir)
-        p = generate_preview_model(preview_options, from_dict(conf_dict)).save_as_scad(
+        p = generate_preview_model(preview_options, final_conf).save_as_scad(
             tmp_dir_path / "full_model.scad"
         )
         part = setup_model_to_preview(scad123d.import_scad(p))
         stl_path = tmp_dir_path / "full_model.stl"
         export_stl(part, stl_path)
         three_viewer(stl_path)
+
+    download_col.download_button(
+        "Download zip",
+        data=lambda: get_zipped_models_bytes(final_conf),
+        file_name="tmkb.zip",
+        mime="application/zip",
+        type="primary",
+        icon=":material/download:",
+        width="stretch",
+    )
