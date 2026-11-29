@@ -1,6 +1,8 @@
 from enum import Flag
 from typing import Union
 
+import build123d as bt
+
 from tmkb.configuration import ConfigSchema
 from tmkb.generate import _get_partial_keys_cnt
 from tmkb.kb_modules import *
@@ -81,3 +83,10 @@ def generate_preview_model(options: PreviewOptions, conf: ConfigSchema):
 
         prev = el
     return model
+
+
+def setup_model_to_preview(part):
+    bb = part.bounding_box()
+    center = bb.center()
+    moved = part.moved(bt.Location((-center.X, -center.Y, -center.Z)))
+    return bt.Rot(bt.Axis.X, -90) * moved

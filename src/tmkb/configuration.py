@@ -85,3 +85,9 @@ def load_config(path: Path = Path("default.conf.yaml")) -> ConfigSchema:
     schema = OmegaConf.structured(ConfigSchema)
     merged = OmegaConf.merge(schema, yaml_config)
     return cast(ConfigSchema, OmegaConf.to_object(merged))
+
+
+def from_dict(d: dict) -> ConfigSchema:
+    schema = OmegaConf.structured(ConfigSchema)
+    merged = OmegaConf.merge(schema, d)
+    return cast(ConfigSchema, OmegaConf.to_object(merged))
