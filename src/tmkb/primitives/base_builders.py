@@ -67,9 +67,9 @@ class ModelBuilder(ABC):
         anchor: RelativeCoords,
         alignment: RelativeCoords | None = None,
     ) -> None:
-        assert any(asdict(anchor).values()), (
-            "At least one value to anchor have to be set up"
-        )
+        assert any(
+            asdict(anchor).values()
+        ), "At least one value to anchor have to be set up"
 
         if anchor.xpos is not None:
             if anchor.xpos == XPos.LEFT:
