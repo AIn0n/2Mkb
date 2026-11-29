@@ -50,8 +50,10 @@ def _get_positioned_backplate_model(
 def generate_preview_model(options: PreviewOptions, conf: ConfigSchema):
     has_separators = PreviewOptions.SEPARATORS in options
 
-    partial_octave_num_of_keys = get_partial_keys_cnt(conf.key_count)
-    keys_per_octave = [7] * (conf.key_count // 12) + [partial_octave_num_of_keys[0]]
+    partial_white_keys, _ = get_partial_keys_cnt(conf.key_count)
+    keys_per_octave = [7] * (conf.key_count // 12)
+    if partial_white_keys > 0:
+        keys_per_octave.append(partial_white_keys)
 
     octaves = [OctaveBuilder(n, conf) for n in keys_per_octave]
 

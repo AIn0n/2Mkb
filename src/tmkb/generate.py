@@ -42,8 +42,10 @@ def _generate_octave(
 
 def _generate_partial_octave(
     dir: Path, conf: ConfigSchema
-) -> tuple[ModelGeneratorResult, ...]:
+) -> tuple[ModelGeneratorResult, ...] | None:
     wk_count, _ = get_partial_keys_cnt(conf.key_count)
+    if wk_count == 0:
+        return None
 
     partial_octave = OctaveBuilder(wk_count, conf)
     partial_octave_path = partial_octave.full_export(dir, "partial_octave")[-1]
@@ -70,12 +72,9 @@ def _generate_keys(
     octave_cnt = conf.key_count // 12
     white_cnt = octave_cnt * 7
     black_cnt = octave_cnt * 5
-    try:
-        partial_white_cnt, partial_blk_cnt = get_partial_keys_cnt(conf.key_count % 12)
-        white_cnt += partial_white_cnt
-        black_cnt += partial_blk_cnt
-    except ValueError:
-        print("skipped calculation of keys for partial octave")
+    partial_white_cnt, partial_blk_cnt = get_partial_keys_cnt(conf.key_count % 12)
+    white_cnt += partial_white_cnt
+    black_cnt += partial_blk_cnt
 
     white_key_path = MxKeyBuilder.mx_key_factory(MxKeyType.WHITE, conf).full_export(
         dir, "white_key"
@@ -147,13 +146,12 @@ def generate_all(conf: ConfigSchema, out_dir: Path | None = None) -> str:
     print("(3/5) Generated end cap")
     results.extend(_generate_keys(out_dir, conf))
     print("(4/5) generated keys")
-
-    try:
-        partial_res = _generate_partial_octave(out_dir, conf)
+    partial_res = _generate_partial_octave(out_dir, conf)
+    if partial_res is None:
+        print("(5/5) Skipped partial octave")
+    else:
         results.extend(partial_res)
         print("(5/5) Generated partial octave")
-    except ValueError:
-        print("(5/5) Skipped partial octave")
 
     sorted_results = sorted(results, key=lambda x: x.n_prints)
     return tabulate(

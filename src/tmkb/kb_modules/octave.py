@@ -107,6 +107,7 @@ class OctaveBlackPartBuilder(GroupBuilder):
         wk_total_width = conf.white_key_dims.width_to_mm(conf)
         octave_width = wk_total_width * white_keys
         distances = get_black_key_dist(wk_total_width, conf.mount_u)
+        first_key_dist = distances[0]
         distances = distances[: WHITE_TO_BLACK_KEY_RATIO[white_keys]]
 
         bw_diff = conf.white_black_keys_offset_mm + conf.mount_plate_width
@@ -125,11 +126,11 @@ class OctaveBlackPartBuilder(GroupBuilder):
             conf.mount_plate_width,
             bw_diff + conf.base_height_mm + conf.mount_plate_width,
         )
-        self.male_connector = ConnectorBuilder(distances[0], conf.dist_u, conf)
+        self.male_connector = ConnectorBuilder(first_key_dist, conf.dist_u, conf)
         self.female_connector = ConnectorBuilder(
-            distances[0], conf.dist_u, conf, male=False
+            first_key_dist, conf.dist_u, conf, male=False
         )
-        slope_distances = [distances[0] - self.female_connector.dx] + distances[1:]
+        slope_distances = [first_key_dist - self.female_connector.dx] + distances[1:]
         self.internal_slope = SquareXPunchedSlopeBuilder(
             octave_width - self.female_connector.dx,
             conf.dist_u - conf.mount_plate_width,
