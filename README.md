@@ -14,16 +14,20 @@ Currently the default configuration work well with classic, full sized MX switch
 tweaks it is possible to use this model with low profile switches. I'm planning to build the config from them,
 but currently I'm focused on full sized MX switches.
 
-# Configuration
-
-TODO
-
-# Models
+# Generating the models
 
 For the default configs models are available packed in .zip file as a release. There are a few options to generate models
 for modified config.
 
-## Github actions
+## Online
+
+### (Recommended) Streamlit app
+
+Visit the [webpage](https://mx-midi-kb-generator.streamlit.app/), configure parameters as you wish and download zipped models as STL or STEP files.
+
+The models are packed up with the config file, which should be attach to any found errors.
+
+### Github actions
 
 This repo already accomodate the github action to generate and release files, based on the default config.
 Step by step:
