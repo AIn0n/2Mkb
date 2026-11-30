@@ -119,3 +119,12 @@ Now controller port can be printed without any supports:
 ## 2026-11-29
 
 Written [website](https://mx-midi-kb-generator.streamlit.app/).
+
+
+## 2026-11-30
+
+Found error, preview not working with multiple of 24 except 12. Error happens when exactly keys and backplates preview is turned on. When separators preview is selected, there is no error.
+
+![preview bug](./images/full-preview-bug.png)
+
+- [ ] Fix it
