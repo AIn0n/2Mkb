@@ -3,7 +3,9 @@
 
 # MX MIDI KEYBOARD
 
-This is project is highly inspired by [MIDI88](https://www.printables.com/model/1168638-midi88-88-key-mx-based-midi-keyboard), shout out to the author!
+Generate 3D printable mechanical MIDI keyboard!
+
+This project is highly inspired by [MIDI88](https://www.printables.com/model/1168638-midi88-88-key-mx-based-midi-keyboard), shout out to the author!
 
 The main problem with it is a fact, that is full dimension keyboard and I don't have the 
 space or switches to handle it. So I decided to develop my own, parametrisable model, which
