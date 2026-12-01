@@ -127,4 +127,4 @@ Found error, preview not working with multiple of 24 except 12. Error happens wh
 
 ![preview bug](./images/full-preview-bug.png)
 
-- [ ] Fix it
+- [x] Fix it
