@@ -20,7 +20,7 @@ connector_dims:
   margin_mm: 0.5
   cut_off_corners_mm: 1
 
-key_count: 24
+key_count: 40
 
 controller_width_mm: 35
 controller_len_mm: 25

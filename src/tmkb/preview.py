@@ -72,8 +72,7 @@ def generate_preview_model(options: PreviewOptions, conf: ConfigSchema):
             anchor=RelativeCoords(xpos=XPos.LEFT),
             alignment=RelativeCoords(ypos=YPos.CENTER),
         )
-        if has_separators:
-            el.move([-10, 0, 0])
+        el.move([-10 if has_separators else -0.001, 0, 0])
 
         if PreviewOptions.KEYS in options:
             model += _build_with_keys(el, conf)
