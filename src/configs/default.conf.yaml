@@ -29,7 +29,7 @@ controller_height_mm: 7
 stand_r_mm: 5.0
 stand_screw_r_mm: 0.75
 
-front_arc_r_mm: 4.0
+front_arc_r_mm: 4.25
 
 backplate_dims:
   width_mm: 2
