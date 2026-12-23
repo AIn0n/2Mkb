@@ -128,3 +128,19 @@ Found error, preview not working with multiple of 24 except 12. Error happens wh
 ![preview bug](./images/full-preview-bug.png)
 
 - [x] Fix it
+
+# 2026-12-23
+
+TODOs:
+- [ ] Add images and results of printing high version
+- [ ] Changes at stand design
+  - [ ] Add built-in support integrated with the wall
+    - [ ] empty inside to work with cables
+    - supported, more solid walls
+    - less amount of wasted filament
+  - [ ] stand on key height, with smaller max radius
+    - Can work for one key module
+    - probably easier to implement previous task in this setting
+- [ ] Test with different total wall width
+  - [ ] rename currently used argument
+- [x] iteration at src/tmkb/primitives/base_builders.py:164 can be optimized

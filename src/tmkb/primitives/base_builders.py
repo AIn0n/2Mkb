@@ -3,7 +3,7 @@ from dataclasses import asdict, dataclass
 from enum import Enum, auto
 from functools import cached_property
 from pathlib import Path
-from typing import Any, Collection, Sequence
+from typing import Any, Sequence
 
 import scad123d
 from build123d import export_step, export_stl
@@ -139,7 +139,7 @@ class ModelBuilder(ABC):
 
 class GroupBuilder(ModelBuilder):
     @cached_property
-    def movable_parts(self) -> Collection[ModelBuilder]:
+    def movable_parts(self) -> Sequence[ModelBuilder]:
         res = []
         for attr in vars(self).values():
             if isinstance(attr, ModelBuilder):
@@ -162,17 +162,21 @@ class GroupBuilder(ModelBuilder):
         return model
 
     def update_size_and_loc(self) -> None:
-        self.x = min_x = min(el.x for el in self.movable_parts)
-        self.y = min_y = min(el.y for el in self.movable_parts)
-        self.z = min_z = min(el.z for el in self.movable_parts)
+        first_part = self.movable_parts[0]
+        self.x, self.y, self.z = first_part.x, first_part.y, first_part.z
+        max_x, max_y, max_z = first_part.end_x, first_part.end_y, first_part.end_z
+        for el in self.movable_parts[1:]:
+            self.x = min(self.x, el.x)
+            self.y = min(self.y, el.y)
+            self.z = min(self.z, el.z)
 
-        max_x = max(el.end_x for el in self.movable_parts)
-        max_y = max(el.end_y for el in self.movable_parts)
-        max_z = max(el.end_z for el in self.movable_parts)
+            max_x = max(max_x, el.end_x)
+            max_y = max(max_y, el.end_y)
+            max_z = max(max_z, el.end_z)
 
-        self.dx = max_x - min_x
-        self.dy = max_y - min_y
-        self.dz = max_z - min_z
+        self.dx = max_x - self.x
+        self.dy = max_y - self.y
+        self.dz = max_z - self.z
 
     def move_rel(
         self,
