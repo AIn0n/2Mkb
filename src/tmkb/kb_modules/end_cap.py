@@ -8,6 +8,12 @@ from tmkb.primitives.base_builders import GroupBuilder, RelativeCoords, XPos, YP
 
 class EndCapBuilder(GroupBuilder):
     def compute_dx(self, octave: OctaveBuilder, conf: ConfigSchema) -> float:
+        if conf.stand_support:
+            return (
+                octave.black_part.female_connector.dx
+                + conf.stand_r_mm
+                + conf.stand_support_width / 2
+            )
         return max(
             octave.black_part.female_connector.dx,
             octave.white_part.female_connector.dx + conf.stand_r_mm * 2,
@@ -89,6 +95,8 @@ class EndCapBuilder(GroupBuilder):
             RelativeCoords(xpos=XPos.RIGHT),
             RelativeCoords(ypos=YPos.CENTER, zpos=ZPos.TOP),
         )
+        self.front_stand.attach_to(self.back_wall)
+        self.back_stand.attach_to(self.back_wall)
         super().__init__()
 
     def build(self, printing_orientation: bool = True):

@@ -184,6 +184,8 @@ class OctaveBuilder(GroupBuilder):
             RelativeCoords(zpos=ZPos.BOTTOM),
             RelativeCoords(xpos=XPos.RIGHT),
         )
+        self.white_part.left_stand.attach_to(self.black_part.back_wall)
+        self.white_part.right_stand.attach_to(self.black_part.back_wall)
         super().__init__()
 
     def build(self, printing_orientation: bool = True) -> Any:
