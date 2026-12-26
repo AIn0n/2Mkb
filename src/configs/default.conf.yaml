@@ -28,6 +28,8 @@ controller_height_mm: 7
 
 stand_r_mm: 5.0
 stand_screw_r_mm: 0.75
+stand_support: true
+stand_support_width: 1.0
 
 front_arc_r_mm: 4.25
 

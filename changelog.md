@@ -144,3 +144,8 @@ TODOs:
 - [ ] Test with different total wall width
   - [ ] rename currently used argument
 - [x] iteration at src/tmkb/primitives/base_builders.py:164 can be optimized
+
+# 2026-12-24
+
+TODOs:
+- [ ] Try to return self from builders, probably it could lead to smaller boilerplate

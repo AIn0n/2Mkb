@@ -70,6 +70,9 @@ class ConfigSchema:
 
     stand_r_mm: float = 5.0
     stand_screw_r_mm: float = 0.5
+    stand_support: bool = False
+    stand_support_width: float = 1.0
+
     min_key_margin_mm: float = 0.5
 
     controller_width_mm: float = 50.0
