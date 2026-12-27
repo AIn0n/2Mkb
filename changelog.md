@@ -144,3 +144,27 @@ TODOs:
 - [ ] Test with different total wall width
   - [ ] rename currently used argument
 - [x] iteration at src/tmkb/primitives/base_builders.py:164 can be optimized
+
+# 2026-12-24
+
+TODOs:
+- [ ] Try to return self from builders, probably it could lead to smaller boilerplate
+
+# 2025-12-26
+
+TODOs:
+- [ ] Add port input shape as a internal of stand builtin support
+- [ ] validate teardrop vs stand total radius
+  - In situation with both teardrop set true and total radius close to the screw radius it could happen that hole will be incomplete
+
+
+Found bug with screw radius close to total stand radius with teardrop turned on:
+
+![teardrop radius bug](./images/teardrop_radius_close_to_total_bug.png)
+
+Reproduced with config:
+```yaml
+stand_r_mm: 1
+stand_screw_r_mm: 0.9
+teardrop_holes: true
+```
