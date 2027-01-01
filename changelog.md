@@ -148,13 +148,14 @@ TODOs:
 # 2026-12-24
 
 TODOs:
-- [ ] Try to return self from builders, probably it could lead to smaller boilerplate
+- [x] Try to return self from builders, probably it could lead to smaller boilerplate
+  - Tested, didn't like the results - too much hustle for really small code quality upgrade
 
 # 2025-12-26
 
 TODOs:
 - [ ] Add port input shape as a internal of stand builtin support
-- [ ] validate teardrop vs stand total radius
+- [x] validate teardrop vs stand total radius
   - In situation with both teardrop set true and total radius close to the screw radius it could happen that hole will be incomplete
 
 
@@ -168,3 +169,7 @@ stand_r_mm: 1
 stand_screw_r_mm: 0.9
 teardrop_holes: true
 ```
+
+# 2026-01-01
+
+Added validation for teardrop radius bug.
